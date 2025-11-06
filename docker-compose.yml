@@ -1,0 +1,46 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - REACT_APP_BACKEND_URL=${REACT_APP_BACKEND_URL:-http://localhost:4000}
+    ports:
+      - "3000:80" # Map frontend container's port 80 to localhost:3000
+    networks:
+      - tic-tac-toe-network
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000" # Map backend container's port 4000 to localhost:4000
+    networks:
+      - tic-tac-toe-network
+    environment:
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/tic-tac-toe}
+      JWT_SECRET: ${JWT_SECRET:-your-jwt-secret}
+      PORT: 4000
+      NODE_ENV: ${NODE_ENV:-development}
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:5.0
+    container_name: mongo
+    ports:
+      - "27017:27017" # Map MongoDB's default port
+    networks:
+      - tic-tac-toe-network
+    volumes:
+      - mongo-data:/data/db
+
+networks:
+  tic-tac-toe-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
